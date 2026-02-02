@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Resume Match Analyzer</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f5efe6, #e8ddcf);
+            margin: 0;
+            padding: 0;
+            color: #3a2e25;
+        }
+
+        .page {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: #fffaf4;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 18px 40px rgba(58, 46, 37, 0.18);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 32px;
+            margin-bottom: 6px;
+            color: #4a3728;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 15px;
+            color: #7a6656;
+            margin-bottom: 28px;
+        }
+
+        .help-box {
+            background: #f1e5d8;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+        }
+
+        .help-title {
+            font-weight: 600;
+            cursor: pointer;
+            color: #5a4432;
+        }
+
+        .help-content {
+            display: none;
+            margin-top: 12px;
+            font-size: 14px;
+            color: #5f5044;
+            line-height: 1.6;
+        }
+
+        .section {
+            margin-bottom: 26px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4a3728;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #8a7766;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 140px;
+            padding: 14px;
+            font-size: 14px;
+            border-radius: 12px;
+            border: 1px solid #d6c7b8;
+            background: #fffdf9;
+            resize: vertical;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #a37c54;
+            box-shadow: 0 0 0 2px rgba(163, 124, 84, 0.25);
+        }
+
+        .action {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #8b5e3c, #6f4b32);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(111, 75, 50, 0.35);
+        }
+
+        button:hover {
+            box-shadow: 0 12px 26px rgba(111, 75, 50, 0.45);
+        }
+
+        button:disabled {
+            background: #cbb8a6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .loading {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 14px;
+            color: #6a5645;
+        }
+
+        .result {
+            margin-top: 32px;
+            background: #f7efe6;
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid #e1d2c2;
+        }
+
+        .score {
+            font-size: 28px;
+            font-weight: 700;
+            color: #6f4b32;
+            margin-bottom: 12px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e7d3c0;
+            color: #5a3f2a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin: 5px 6px 0 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 13px;
+            color: #8a7766;
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <div class="card">
+
+        <h1>AI Resume Match Analyzer</h1>
+        <div class="subtitle">
+            Check how well your resume aligns with a job description
+        </div>
+
+        <div class="help-box">
+            <div class="help-title" onclick="toggleHelp()">
+                It might help ▼
+            </div>
+            <div class="help-content" id="helpContent">
+                <p><strong>How to use?</strong><br>
+                Paste your resume text in the first box and the job description in the second box.
+                Click <em>Analyze Match</em> to get insights.</p>
+
+                <p><strong>What would be the output?</strong><br>
+                You’ll see a match percentage and a list of missing keywords that could improve
+                your alignment with the role.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <label>Resume Content</label>
+            <div class="hint">
+                Paste the main text from your resume — skills, experience, tools, technologies.
+            </div>
+            <textarea id="resume"
+                placeholder="Example: Backend developer with experience in Python, FastAPI, SQLAlchemy, REST APIs..."></textarea>
+        </div>
+
+        <div class="section">
+            <label>Job Description</label>
+            <div class="hint">
+                Paste the complete job description including required skills and responsibilities.
+            </div>
+            <textarea id="job"
+                placeholder="Example: Looking for a software engineer with FastAPI, PostgreSQL, and API design experience..."></textarea>
+        </div>
+
+        <div class="action">
+            <button id="analyzeBtn" onclick="analyze()">Analyze Match</button>
+        </div>
+
+        <div class="loading" id="loading" style="display:none;">
+            Analyzing resume…
+        </div>
+
+        <div class="result" id="result" style="display:none;"></div>
+
+        <footer>
+            Built with FastAPI & AI • Personal Project
+        </footer>
+
+    </div>
+</div>
+
+<script>
+function toggleHelp() {
+    const help = document.getElementById("helpContent");
+    help.style.display = help.style.display === "block" ? "none" : "block";
+}
+
+async function analyze() {
+    const resume = document.getElementById("resume").value.trim();
+    const job = document.getElementById("job").value.trim();
+    const button = document.getElementById("analyzeBtn");
+    const loading = document.getElementById("loading");
+    const result = document.getElementById("result");
+
+    if (!resume || !job) {
+        alert("Please provide both resume content and job description.");
+        return;
+    }
+
+    button.disabled = true;
+    loading.style.display = "block";
+    result.style.display = "none";
+
+    try {
+        const response = await fetch("/job/match", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                resume_text: resume,
+                job_description: job
+            })
+        });
+
+        const data = await response.json();
+
+        result.innerHTML = `
+            <div class="score">Match Score: ${data.match_score}%</div>
+            <div><strong>Missing Keywords:</strong></div>
+            <div>
+                ${
+                    data.missing_keywords.length
+                    ? data.missing_keywords.map(k => `<span class="tag">${k}</span>`).join("")
+                    : "No major gaps found 🎉"
+                }
+            </div>
+        `;
+
+        result.style.display = "block";
+    } catch (e) {
+        alert("Something went wrong. Please try again.");
+    } finally {
+        button.disabled = false;
+        loading.style.display = "none";
+    }
+}
+</script>
+
+</body>
+</html>
